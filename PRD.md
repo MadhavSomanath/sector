@@ -65,6 +65,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 - Empty buckets are hidden.
 - Tasks never move on their own. Moves happen in the review, or by hand.
 - **Learning week:** the first week has no limit. If setup leaves under 5 days before the review, learning runs one more week. At the review the app then suggests one from what got done (done ÷ 0.8, rounded down, minimum 3), so finishing the same amount again is a win week. The user can adjust it before locking in.
+- **Saved plan:** the plan can change until the week starts, then it's saved. A planned task that is moved out, let go or deleted after that still counts in the week's score.
 - **Age dot** on every task: 🟢 under 7 days · 🟡 7–30 days · 🔴 over 30 days.
 
 ## 6. Requirements

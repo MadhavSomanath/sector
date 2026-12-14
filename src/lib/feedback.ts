@@ -1,4 +1,4 @@
-import { bonusDone, plannedDone, reviewDate, weekCount, type State } from './store';
+import { bonusDone, plannedDone, reviewDate, scoredCount, type State } from './store';
 
 /** Google Form for tester feedback. Answers collect in the linked "Sector feedback (Responses)" sheet. */
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSecioEyBUsouaUXRbvEie24FuaDB5hG46gwfd2lcYTRA0ql8Q/viewform';
@@ -25,7 +25,7 @@ export function feedbackLink(s: State, from: 'Settings' | 'After review', now = 
     [FIELD.from]: from,
     [FIELD.weeks]: `Week ${reviews(s) + 1} (${days} day${days === 1 ? '' : 's'} since setup)`,
     [FIELD.reviews]: `${reviews(s)} done${overdue ? ', current one overdue' : ''}`,
-    [FIELD.thisWeek]: `${weekCount(s)} planned, ${plannedDone(s).length} done${bonus ? ` + ${bonus} bonus` : ''}, ${s.calibrating ? 'learning week' : `limit ${s.settings.limit}`}`,
+    [FIELD.thisWeek]: `${scoredCount(s)} planned, ${plannedDone(s).length} done${bonus ? ` + ${bonus} bonus` : ''}, ${s.calibrating ? 'learning week' : `limit ${s.settings.limit}`}`,
   });
   return `${FORM}?${q}`;
 }

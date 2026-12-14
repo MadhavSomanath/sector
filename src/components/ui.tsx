@@ -49,7 +49,7 @@ export function Range({ value, min, max, onChange, label }: { value: number; min
 
 export function DayChips({ value, onChange, label }: { value: number; onChange: (d: number) => void; label: string }) {
   // Around the weekend only. A day picked before this rule stays visible until it's changed.
-  const order = [1, 2, 3, 4, 5, 6, 0].filter((d) => [5, 6, 0, 1].includes(d) || d === value);
+  const order = [5, 6, 0, 1, 2, 3, 4].filter((d) => [5, 6, 0, 1].includes(d) || d === value);
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return (
     <div className="mt-3 flex gap-1.5" role="radiogroup" aria-label={label}>

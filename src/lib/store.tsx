@@ -35,6 +35,8 @@ export interface State {
   planWeekStart: number;
   /** When the current week was locked in (onboarding or review). Done tasks after this count toward the week. */
   weekLockedAt: number;
+  /** Ids planned when the week began. Moving one out later still counts in the score. Missing in data saved before this existed. */
+  plan?: string[];
   limitRaises: number;
   events: TestEvent[];
 }
@@ -86,6 +88,13 @@ function load(): State {
 }
 
 export function reducer(s: State, a: Action): State {
+  const n = update(s, a);
+  // The plan can change freely until the week starts, then it's saved.
+  const planning = a.type === 'onboard' || a.type === 'lockWeek' || Date.now() < n.planWeekStart;
+  return planning ? { ...n, plan: [...openThisWeek(n), ...doneThisWeek(n)].filter((t) => !t.bonus).map((t) => t.id) } : n;
+}
+
+function update(s: State, a: Action): State {
   const now = Date.now();
   const log = (type: string, d?: Record<string, unknown>) => [...s.events, { t: now, type, d }];
   const put = (id: string, bucket: Bucket) => (t: Task) =>
@@ -167,6 +176,10 @@ export const openThisWeek = (s: State) => s.tasks.filter((t) => t.bucket === 'th
 export const doneThisWeek = (s: State) => s.tasks.filter((t) => t.bucket === 'done' && (t.completedAt ?? 0) >= s.weekLockedAt);
 /** Tasks counted against the limit: open and done this week, not counting bonus tasks. */
 export const weekCount = (s: State) => [...openThisWeek(s), ...doneThisWeek(s)].filter((t) => !t.bonus).length;
+/** Planned tasks that were moved out, let go or deleted after the week began. */
+export const movedOut = (s: State) => s.tasks.filter((t) => s.plan?.includes(t.id) && t.bucket !== 'this_week' && t.bucket !== 'done');
+/** What the week is scored against. The limit uses weekCount, so a swap still frees a place. */
+export const scoredCount = (s: State) => weekCount(s) + movedOut(s).length;
 export const plannedDone = (s: State) => doneThisWeek(s).filter((t) => !t.bonus);
 export const bonusDone = (s: State) => doneThisWeek(s).filter((t) => t.bonus);
 /** Every planned task is done, so anything pulled in now is a bonus. */

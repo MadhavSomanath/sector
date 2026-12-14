@@ -4,7 +4,7 @@ import { Sec } from '../components/Sec';
 import { AgeDot, BackButton, Button, Confetti, Steps } from '../components/ui';
 import { BUCKET_NAME, BUCKET_STYLE, laterBucket } from '../lib/buckets';
 import { addDays, bucketRanges, DAYS_LONG, fmtRange, planningWeekStart } from '../lib/dates';
-import { bonusDone, byOldest, inBucket, MAX_LIMIT, MIN_LIMIT, openThisWeek, plannedDone, reviewDate, reviewDue, shortLearningWeek, suggestLimit, useStore, weekCount, winAt, type Bucket } from '../lib/store';
+import { bonusDone, byOldest, inBucket, MAX_LIMIT, MIN_LIMIT, movedOut, openThisWeek, plannedDone, reviewDate, reviewDue, scoredCount, shortLearningWeek, suggestLimit, useStore, winAt, type Bucket } from '../lib/store';
 
 type Decision = 'keep' | Bucket;
 
@@ -22,7 +22,8 @@ export function Review({ onClose }: { onClose: () => void }) {
   const leftovers = useMemo(() => openThisWeek(state).sort(byOldest), []);
   const done = plannedDone(state).length;
   const bonus = bonusDone(state).length;
-  const total = weekCount(state);
+  const total = scoredCount(state);
+  const out = movedOut(state).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
   const win = total > 0 && done >= winAt(total);
 
@@ -130,7 +131,7 @@ export function Review({ onClose }: { onClose: () => void }) {
           <div className="mt-4 flex flex-col items-center rounded-[32px] bg-white px-5 py-6 text-center shadow-[var(--shadow-lift)]">
             <Sec pose={win ? 'win' : 'plain'} className="w-40" />
             <div className="mt-2 font-display text-[52px] leading-none font-bold text-coral-d">{pct}%</div>
-            <div className="mt-1 font-bold text-muted">{done} of {total} done{bonus > 0 && ` + ${bonus} bonus`}</div>
+            <div className="mt-1 font-bold text-muted">{done} of {total} done{bonus > 0 && ` + ${bonus} bonus`}{out > 0 && ` · ${out} moved out`}</div>
             <p className="mt-3 font-display text-xl font-semibold">
               {total === 0 ? 'A fresh start.' : win ? 'Win week!' : 'Good effort. Every week is practice.'}
             </p>

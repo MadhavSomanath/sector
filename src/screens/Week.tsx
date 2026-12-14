@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SecFace, Sec } from '../components/Sec';
 import { TaskRow } from '../components/TaskRow';
 import { addDays, DAYS_LONG, DAYS_SHORT, fmtRange, startOfDay, weekStartOf } from '../lib/dates';
-import { bonusDone, byNewest, doneThisWeek, inBucket, openThisWeek, plannedDone, reviewDue, useStore, weekCount, winAt as winAtFor } from '../lib/store';
+import { bonusDone, byNewest, doneThisWeek, inBucket, movedOut, openThisWeek, plannedDone, reviewDue, useStore, weekCount, winAt as winAtFor } from '../lib/store';
 import { askAfterReview, feedbackLink } from '../lib/feedback';
 import { useUI } from '../lib/ui';
 
@@ -22,7 +22,8 @@ export function Week() {
   const doneN = plannedDone(state).length;
   const bonusN = bonusDone(state).length;
   const limit = state.settings.limit;
-  const winAt = winAtFor(count);
+  const out = movedOut(state).length;
+  const winAt = winAtFor(count + out);
   const inbox = inBucket(state, 'inbox').length;
   const due = reviewDue(state, now);
   const weekOver = now >= addDays(ws, 7);
@@ -69,7 +70,7 @@ export function Week() {
       <div className="mt-4 rounded-[26px] bg-white px-4 py-3.5 shadow-[var(--shadow-soft)]">
         <div className="flex items-baseline justify-between">
           <span className="font-display text-[26px] font-bold">{count} <small className="text-base text-muted">/ {limit}</small></span>
-          <span className="text-[13px] font-extrabold text-muted">{count ? `${doneN} done${bonusN ? ` + ${bonusN} bonus` : ''} · win at ${winAt}` : 'Room for the week'}</span>
+          <span className="text-[13px] font-extrabold text-muted">{count ? `${doneN} done${bonusN ? ` + ${bonusN} bonus` : ''}${out ? ` · ${out} moved out` : ''} · win at ${winAt}` : 'Room for the week'}</span>
         </div>
         <div className="mt-2.5 flex gap-[3px]" aria-hidden>
           {limit <= 30
