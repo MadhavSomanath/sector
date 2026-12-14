@@ -6,7 +6,7 @@ import { useUI } from '../lib/ui';
 export function DemoBar() {
   const { state, exitDemo } = useStore();
   const ui = useUI();
-  const did = (...types: string[]) => state.events.some((e) => types.includes(e.type));
+  const did = (...types: string[]) => state.events.some((e) => types.includes(e.type) && !e.d?.sample);
   const step = did('review_done')
     ? { title: 'Week closed, next one planned', sub: 'That’s one week in Sector.', cta: 'Start my own', go: exitDemo }
     : did('swap', 'limit_raised')

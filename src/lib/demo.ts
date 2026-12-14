@@ -21,11 +21,17 @@ export function demoState(now = Date.now()): State {
   const task = (id: string, title: string, bucket: Bucket, age: number): Task => ({ id, title, bucket, createdAt: now - age * DAY, movedAt: weekLockedAt });
   const done = DONE.map((title, i): Task => ({ ...task(`done-${i}`, title, 'done', 8 + i), completedAt: addDays(planWeekStart, i % 3) + 9 * 3_600_000 }));
   const rest = REST.map(([title, bucket, age], i) => task(`rest-${i}`, title, bucket, age));
+  // Three earlier weeks for Your weeks, oldest first. `sample` keeps the guide from taking them for the visitor's own review.
+  const past = [
+    { done: 8, total: 13, score: 62, learning: true },
+    { done: 6, total: 10, score: 60, movedOut: 2, mustDone: 1, mustDos: 3 },
+    { done: 8, total: 10, score: 80, mustDone: 2, mustDos: 3 },
+  ].map((d, i) => ({ t: addDays(weekLockedAt, (i - 2) * 7), type: 'review_done', d: { ...d, week: addDays(planWeekStart, (i - 3) * 7), savedPlan: true, sample: true } }));
   return {
     version: 2, onboarded: true, calibrating: false,
     tasks: [...done, ...rest, task(URGENT_ID, 'Call the client back', 'inbox', 0)],
     settings: { limit: 10, weekStartDay: 1, reviewDay: lateInWeek ? today : 6 },
-    planWeekStart, weekLockedAt, limitRaises: 0, events: [],
+    planWeekStart, weekLockedAt, limitRaises: 0, events: past,
     // Two must-dos are done, and the bill is still open.
     mustDos: ['done-2', 'done-4', 'rest-1'],
     plan: [...done, ...rest.filter((t) => t.bucket === 'this_week')].map((t) => t.id),

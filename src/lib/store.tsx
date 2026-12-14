@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
-import { addDays, DAY, planningWeekStart, reviewDateFor, startOfDay } from './dates';
+import { addDays, DAY, planningWeekStart, reviewDateFor, startOfDay, weekStartOf } from './dates';
 import { demoState } from './demo';
 
 export type Bucket = 'inbox' | 'this_week' | 'next_week' | 'this_month' | 'next_month' | 'on_hold' | 'parked' | 'trash' | 'done';
@@ -154,7 +154,10 @@ function update(s: State, a: Action): State {
         ...s, tasks, mustDos: (a.mustDos ?? []).slice(0, MAX_MUST), planWeekStart: planningWeekStart(now, s.settings.weekStartDay), weekLockedAt: now,
         calibrating: calibrated ? false : s.calibrating,
         settings: calibrated ? { ...s.settings, limit: a.limit! } : s.settings,
-        events: [...events, { t: now, type: 'review_done', d: { minutes: a.minutes, score: a.score, mustDone: mustDone(s).length, mustDos: s.mustDos?.length ?? 0, planned: tasks.filter((t) => t.bucket === 'this_week').length } }],
+        events: [...events, { t: now, type: 'review_done', d: {
+          minutes: a.minutes, score: a.score, week: s.planWeekStart, done: plannedDone(s).length, total: scoredCount(s), movedOut: movedOut(s).length,
+          learning: s.calibrating, savedPlan: !!s.plan, mustDone: mustDone(s).length, mustDos: s.mustDos?.length ?? 0, planned: tasks.filter((t) => t.bucket === 'this_week').length,
+        } }],
       };
     }
   }
@@ -202,6 +205,31 @@ export const mustDone = (s: State) => s.tasks.filter((t) => t.bucket === 'done' 
 export const bonusDone = (s: State) => doneThisWeek(s).filter((t) => t.bonus);
 /** Every planned task is done, so anything pulled in now is a bonus. */
 export const weekFinished = (s: State) => openThisWeek(s).every((t) => t.bonus);
+
+export interface PastWeek {
+  reviewedAt: number; start: number; score: number; learning: boolean;
+  /** Scored without a saved plan, so moved-out tasks weren't counted. */
+  olderScore: boolean;
+  /** Missing for reviews done before these were saved. */
+  done?: number; total?: number; movedOut?: number; mustDone?: number; mustDos?: number;
+  /** Tasks planned when the week was locked in. */
+  planned?: number;
+}
+/** Reviewed weeks, newest first. Older reviews saved less, so their week and plan come from the event that locked them in. */
+export function pastWeeks(s: State): PastWeek[] {
+  const locks = s.events.filter((e) => e.type === 'onboarding_done' || e.type === 'review_done');
+  return locks.flatMap((e, i) => {
+    const d = (e.d ?? {}) as Partial<PastWeek> & { week?: number; savedPlan?: boolean };
+    if (e.type !== 'review_done' || typeof d.score !== 'number') return [];
+    const before = locks[i - 1];
+    return [{
+      ...d, reviewedAt: e.t, score: d.score, olderScore: !d.savedPlan,
+      start: d.week ?? (before ? planningWeekStart(before.t, s.settings.weekStartDay) : weekStartOf(e.t, s.settings.weekStartDay)),
+      learning: d.learning ?? s.events.some((x) => x.type === 'limit_calibrated' && x.t === e.t),
+      planned: (before?.d?.planned ?? before?.d?.thisWeek) as number | undefined,
+    }];
+  }).reverse();
+}
 
 export const reviewDate = (s: State) => {
   const d = reviewDateFor(s.planWeekStart, s.settings.reviewDay, s.settings.weekStartDay);

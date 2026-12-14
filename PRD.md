@@ -99,6 +99,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 | Capacity | Google Calendar, read-only free/busy: show free hours, and add a fit check to the review once connected (no guessed hours per task) | P1 |
 | | Effort sizes (S / M / L) and a warning above 80% of free hours | P1 |
 | Progress | Week score, with 80% or more = win week (rounded down, so 4 of 5 or 2 of 3 counts) | P0 |
+| | Your weeks: one row per reviewed week with score, tasks done and must-dos, opened from the review. Weeks scored before the saved plan are labelled | P0 |
 | | 12-week trend and review streak | P1 |
 | Onboarding | How a week works in 4 swipes (also in Settings) → import / paste (with a rough list age) / start fresh → first sort → pick review day → add the review to the calendar | P0 |
 | Example week | Opens from the welcome screen or `/?demo`. A full week of sample data with a guide: add one more task, swap one out, close the week. Nothing is saved and real tasks are not touched | P0 |
@@ -114,7 +115,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 3. **Weekly:** reminder → 4-step review → week locked in
 4. **Over the limit:** add to This Week → swap sheet → move one out → done
 
-**Screens:** This Week (home) · Buckets · Inbox sort · Weekly review · Clean-up · Score · Settings
+**Screens:** This Week (home) · Buckets · Inbox sort · Weekly review · Clean-up · Score · Your weeks · Settings
 
 ## 8. Data model
 

@@ -1,10 +1,11 @@
 import { Check, Minus, Plus } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Sec } from '../components/Sec';
-import { AgeDot, BackButton, Button, Confetti, Steps } from '../components/ui';
+import { AgeDot, BackButton, Button, Confetti, LinkButton, Steps } from '../components/ui';
 import { BUCKET_NAME, BUCKET_STYLE, laterBucket } from '../lib/buckets';
 import { addDays, bucketRanges, DAYS_LONG, fmtRange, planningWeekStart } from '../lib/dates';
-import { bonusDone, byOldest, inBucket, MAX_LIMIT, MAX_MUST, MIN_LIMIT, movedOut, mustDone, openThisWeek, plannedDone, reviewDate, reviewDue, scoredCount, shortLearningWeek, suggestLimit, useStore, winAt, type Bucket, type Task } from '../lib/store';
+import { bonusDone, byOldest, inBucket, MAX_LIMIT, MAX_MUST, MIN_LIMIT, movedOut, mustDone, openThisWeek, pastWeeks, plannedDone, reviewDate, reviewDue, scoredCount, shortLearningWeek, suggestLimit, useStore, winAt, type Bucket, type Task } from '../lib/store';
+import { Weeks } from './Weeks';
 
 type Decision = 'keep' | Bucket;
 
@@ -15,6 +16,7 @@ export function Review({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useStore();
   const startedAt = useRef(Date.now());
   const [step, setStep] = useState(0);
+  const [showWeeks, setShowWeeks] = useState(false);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [pulled, setPulled] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -61,6 +63,9 @@ export function Review({ onClose }: { onClose: () => void }) {
     onClose();
   };
 
+  if (showWeeks) return <Weeks onBack={() => setShowWeeks(false)} />;
+  const weeksLink = pastWeeks(state).length > 0 && <LinkButton className="mx-auto mt-2" onClick={() => setShowWeeks(true)}>See your past weeks</LinkButton>;
+
   if (!reviewDue(state)) {
     const opens = reviewDate(state);
     const when = `${DAYS_LONG[new Date(opens).getDay()]}, ${fmtRange(opens, opens)}`;
@@ -79,6 +84,7 @@ export function Review({ onClose }: { onClose: () => void }) {
           </p>
         </div>
         <p className="mt-3 text-center text-sm font-semibold text-muted">You can change your review day in Settings.</p>
+        {weeksLink}
         <Footer><Button onClick={onClose}>Back to my week</Button></Footer>
       </main>
     );
@@ -116,6 +122,7 @@ export function Review({ onClose }: { onClose: () => void }) {
                 : `A win week means finishing ${winAt(newLimit)} of ${newLimit}.`}
             </p>
           </div>
+          {weeksLink}
           <Footer><Button onClick={() => setStep(1)}>Use {newLimit} and continue</Button></Footer>
         </>
       )}
@@ -146,6 +153,7 @@ export function Review({ onClose }: { onClose: () => void }) {
               <p className="mt-1 text-sm font-semibold text-muted">Smaller weeks are easier to win. A limit of {suggestLimit(done)} would fit what you finished.</p>
             )}
           </div>
+          {weeksLink}
           <Footer><Button onClick={() => setStep(1)}>Next</Button></Footer>
         </>
       )}
