@@ -100,6 +100,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 | Progress | Week score, with 80% or more = win week (rounded down, so 4 of 5 or 2 of 3 counts) | P0 |
 | | 12-week trend and review streak | P1 |
 | Onboarding | How a week works in 4 swipes (also in Settings) → import / paste (with a rough list age) / start fresh → first sort → pick review day → add the review to the calendar | P0 |
+| Example week | Opens from the welcome screen or `/?demo`. A full week of sample data with a guide: add one more task, swap one out, close the week. Nothing is saved and real tasks are not touched | P0 |
 | | Import from CSV (P0), Todoist / TickTick / To Do APIs (P1) | P0 / P1 |
 | | Tasks older than 60 days start set to "Let go" in the first sort | P0 |
 | | Setup Thursday–Sunday: "This Week" means the upcoming week | P0 |

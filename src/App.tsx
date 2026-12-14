@@ -1,5 +1,6 @@
 import { CalendarDays, CircleDot, Inbox as InboxIcon, PieChart, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { DemoBar } from './components/DemoBar';
 import { AddSheet, MoveSheet, SettingsSheet, SwapSheet } from './components/Sheets';
 import { inBucket, isFull, useStore, weekFinished } from './lib/store';
 import { UICtx, type Tab, type UI } from './lib/ui';
@@ -11,7 +12,7 @@ import { Review } from './screens/Review';
 import { Week } from './screens/Week';
 
 export function App() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, demo } = useStore();
   const [tab, setTab] = useState<Tab>('week');
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
@@ -66,9 +67,13 @@ export function App() {
       {guide ? (
         <HowItWorks reviewDay={state.settings.reviewDay} onBack={() => setGuide(false)} onDone={() => setGuide(false)} />
       ) : reviewing ? (
-        <Review onClose={() => { setReviewing(false); setTab('week'); }} />
+        <div className={demo ? '[&_main]:min-h-[calc(100dvh-32px)]' : undefined}>
+          {demo && <p className="mx-auto h-8 max-w-[480px] bg-ink text-center text-[13px] leading-8 font-bold text-white">Example week · sample data</p>}
+          <Review onClose={() => { setReviewing(false); setTab('week'); }} />
+        </div>
       ) : (
         <div className="mx-auto min-h-dvh max-w-[480px] pb-32">
+          {demo && <DemoBar />}
           {tab === 'week' && <Week />}
           {tab === 'inbox' && <Inbox />}
           {tab === 'buckets' && <Buckets />}

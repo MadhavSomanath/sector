@@ -4,7 +4,7 @@
 
 Sector is in testing. Try it out, use it for a couple of weeks, and share your feedback: it shapes what gets built next.
 
-**Open it:** [sector-umber.vercel.app](https://sector-umber.vercel.app/), then [add it to your phone](#install-it-on-your-phone).
+**Open it:** [sector-umber.vercel.app](https://sector-umber.vercel.app/), then [add it to your phone](#install-it-on-your-phone). To look around first, open the [example week](https://sector-umber.vercel.app/?demo); it uses sample data and saves nothing.
 
 <p align="center">
   <img src="docs/screenshots/week.jpg" width="200" alt="This Week: the week's tasks, the limit and the review-day reminder" />

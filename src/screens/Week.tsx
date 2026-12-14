@@ -9,7 +9,7 @@ import { askAfterReview, feedbackLink } from '../lib/feedback';
 import { useUI } from '../lib/ui';
 
 export function Week() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, demo } = useStore();
   const ui = useUI();
   const [showDone, setShowDone] = useState(true);
   const now = Date.now();
@@ -36,9 +36,11 @@ export function Week() {
           <div className="text-sm font-extrabold text-muted">{fmtRange(ws, addDays(ws, 6))}{upcoming && ` · starts ${DAYS_LONG[new Date(ws).getDay()]}`}{weekOver && ' · ended'}</div>
           <h1 className="font-display text-[30px] leading-tight font-bold">This Week</h1>
         </div>
-        <button onClick={ui.openSettings} aria-label="Settings" className="grid size-11 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)]">
-          <SecFace className="w-[34px]" />
-        </button>
+        {!demo && (
+          <button onClick={ui.openSettings} aria-label="Settings" className="grid size-11 place-items-center rounded-full bg-white shadow-[var(--shadow-soft)]">
+            <SecFace className="w-[34px]" />
+          </button>
+        )}
       </header>
 
       <div className="mt-3 flex gap-1.5" aria-label="Week days">
@@ -80,12 +82,12 @@ export function Week() {
       </div>
       )}
 
-      {due && (
+      {due && !demo && (
         <Nudge tint="bg-lav-t" onClick={ui.startReview}
           title={weekOver ? 'Last week is still open' : isReviewDay ? 'It’s review day' : 'Your review is ready'}
           sub={weekOver ? 'A few minutes to close it and plan this week' : 'A few minutes to close the week and plan the next'} />
       )}
-      {!due && askAfterReview(state) && (
+      {!due && !demo && askAfterReview(state) && (
         <div className="mt-3 flex items-center gap-1 rounded-[22px] bg-lav-t pl-4">
           <a href={feedbackLink(state, 'After review')} target="_blank" rel="noreferrer" onClick={() => dispatch({ type: 'note', event: 'feedback_opened' })} className="flex-1 py-3">
             <b className="block font-display text-[17px] font-semibold">How’s Sector working for you?</b>
@@ -94,7 +96,7 @@ export function Week() {
           <button onClick={() => dispatch({ type: 'note', event: 'feedback_dismissed' })} aria-label="Not now" className="grid size-11 shrink-0 place-items-center"><X size={20} /></button>
         </div>
       )}
-      {inbox > 0 && (
+      {inbox > 0 && !demo && (
         <Nudge tint="bg-peach-t" onClick={() => ui.goTo('inbox')} title={`${inbox} in your Inbox`} sub="Answer “when?” for each" />
       )}
 

@@ -20,7 +20,7 @@ const LET_GO_AFTER_DAYS = 60;
 const LIST_AGES: Array<[string, number]> = [['This month', 3], ['A few months', 90], ['Over a year', 400]];
 
 export function Onboarding() {
-  const { dispatch } = useStore();
+  const { dispatch, startDemo } = useStore();
   const startedAt = useRef(Date.now());
   const [step, setStep] = useState(0);
   const [source, setSource] = useState<Source>('sample');
@@ -100,6 +100,7 @@ export function Onboarding() {
         <p className="mt-2 text-center text-base text-muted">I help you plan a week that actually fits.</p>
         <div className="h-7" />
         <Button onClick={() => setStep(1)}>Let's go</Button>
+        <LinkButton className="mt-1" onClick={startDemo}>See an example week</LinkButton>
       </Shell>
     );
 

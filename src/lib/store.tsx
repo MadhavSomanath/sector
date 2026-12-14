@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import { addDays, DAY, planningWeekStart, reviewDateFor, startOfDay } from './dates';
+import { demoState } from './demo';
 
 export type Bucket = 'inbox' | 'this_week' | 'next_week' | 'this_month' | 'next_month' | 'on_hold' | 'parked' | 'trash' | 'done';
 export type MoveTarget = Exclude<Bucket, 'inbox' | 'done'>;
@@ -154,14 +155,23 @@ function update(s: State, a: Action): State {
   }
 }
 
-const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
+interface Store { state: State; dispatch: Dispatch<Action>; demo: boolean; startDemo: () => void; exitDemo: () => void }
+const Ctx = createContext<Store | null>(null);
 
+/** Opens the example week at /?demo or from the welcome screen. It lives in memory, so real tasks are never touched. */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [demo, setDemo] = useState(() => new URLSearchParams(location.search).has('demo'));
+  const exitDemo = () => { history.replaceState(null, '', location.pathname); setDemo(false); };
+  return <Session key={String(demo)} demo={demo} startDemo={() => setDemo(true)} exitDemo={exitDemo}>{children}</Session>;
+}
+
+function Session({ demo, startDemo, exitDemo, children }: Omit<Store, 'state' | 'dispatch'> & { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, () => (demo ? demoState() : load()));
   useEffect(() => {
+    if (demo) return;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
-  }, [state]);
-  return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>;
+  }, [state, demo]);
+  return <Ctx.Provider value={{ state, dispatch, demo, startDemo, exitDemo }}>{children}</Ctx.Provider>;
 }
 
 export function useStore() {
