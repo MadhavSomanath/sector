@@ -4,7 +4,7 @@ import { Sec } from '../components/Sec';
 import { AgeDot, BackButton, Button, Confetti, Steps } from '../components/ui';
 import { BUCKET_NAME, BUCKET_STYLE, laterBucket } from '../lib/buckets';
 import { addDays, bucketRanges, DAYS_LONG, fmtRange, planningWeekStart } from '../lib/dates';
-import { bonusDone, byOldest, inBucket, MAX_LIMIT, MIN_LIMIT, movedOut, openThisWeek, plannedDone, reviewDate, reviewDue, scoredCount, shortLearningWeek, suggestLimit, useStore, winAt, type Bucket } from '../lib/store';
+import { bonusDone, byOldest, inBucket, MAX_LIMIT, MAX_MUST, MIN_LIMIT, movedOut, mustDone, openThisWeek, plannedDone, reviewDate, reviewDue, scoredCount, shortLearningWeek, suggestLimit, useStore, winAt, type Bucket, type Task } from '../lib/store';
 
 type Decision = 'keep' | Bucket;
 
@@ -17,6 +17,7 @@ export function Review({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [pulled, setPulled] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
 
   // Snapshot the week as it was when the review started.
   const leftovers = useMemo(() => openThisWeek(state).sort(byOldest), []);
@@ -41,6 +42,10 @@ export function Review({ onClose }: { onClose: () => void }) {
   const kept = leftovers.filter((t) => decisions[t.id] === 'keep').length;
   const candidates = PULL_FROM.flatMap((b) => inBucket(state, b).sort(byOldest));
   const planned = kept + pulled.length;
+  const nextWeek = [...leftovers.filter((t) => decisions[t.id] === 'keep'), ...candidates.filter((t) => pulled.includes(t.id))];
+  // Going back can drop a task from the plan, and then it can't be a must-do.
+  const musts = picked.filter((id) => nextWeek.some((t) => t.id === id));
+  const mustLine = !!state.mustDos?.length && `Must-dos: ${mustDone(state).length} of ${state.mustDos.length} done`;
   const over = planned - limit;
   const allDecided = leftovers.every((t) => decisions[t.id]);
   const count = (pred: (d: Decision | undefined) => boolean) => leftovers.filter((t) => pred(decisions[t.id])).length;
@@ -50,7 +55,7 @@ export function Review({ onClose }: { onClose: () => void }) {
     for (const t of leftovers) { const d = decisions[t.id]; if (d && d !== 'keep') moves[t.id] = d; }
     for (const id of pulled) moves[id] = 'this_week';
     dispatch({
-      type: 'lockWeek', moves, score: pct, limit: settingLimit ? newLimit : undefined,
+      type: 'lockWeek', moves, mustDos: musts, score: pct, limit: settingLimit ? newLimit : undefined,
       minutes: Math.max(1, Math.round((Date.now() - startedAt.current) / 60000)),
     });
     onClose();
@@ -79,15 +84,15 @@ export function Review({ onClose }: { onClose: () => void }) {
     );
   }
 
-  const titles = [calibrating ? 'Your learning week' : 'How did it go?', 'Leftovers', 'Plan your week'];
+  const titles = [calibrating ? 'Your learning week' : 'How did it go?', 'Leftovers', 'Plan your week', 'Pick your must-dos'];
 
   return (
     <main className="pb-safe relative mx-auto flex min-h-dvh max-w-[480px] flex-col overflow-hidden px-[22px] pt-6">
       <div className="mb-4 flex items-center gap-3">
         <BackButton label={step === 0 ? 'Close review' : 'Back'} onClick={() => (step === 0 ? onClose() : setStep(step - 1))} />
-        <Steps n={step + 1} of={3} />
+        <Steps n={step + 1} of={4} />
       </div>
-      <div className="text-sm font-extrabold text-muted">Weekly review · step {step + 1} of 3</div>
+      <div className="text-sm font-extrabold text-muted">Weekly review · step {step + 1} of 4</div>
       <h1 className="font-display text-[30px] leading-tight font-bold">{titles[step]}</h1>
 
       {step === 0 && settingLimit && (
@@ -97,6 +102,7 @@ export function Review({ onClose }: { onClose: () => void }) {
             <p className="mt-2 font-display text-xl font-semibold">
               {total === 0 ? 'Nothing planned yet, so here’s a starting point.' : `You finished ${done} of ${total}.`}
             </p>
+            {mustLine && <p className="mt-1 font-bold text-muted">{mustLine}</p>}
             <p className="mt-1 text-sm font-semibold text-muted">Let’s set your week limit from that.</p>
             <div className="mt-4 flex items-center gap-5">
               <StepButton label="Lower limit" disabled={newLimit <= MIN_LIMIT} onClick={() => setNewLimit(newLimit - 1)}><Minus size={22} strokeWidth={3} /></StepButton>
@@ -132,6 +138,7 @@ export function Review({ onClose }: { onClose: () => void }) {
             <Sec pose={win ? 'win' : 'plain'} className="w-40" />
             <div className="mt-2 font-display text-[52px] leading-none font-bold text-coral-d">{pct}%</div>
             <div className="mt-1 font-bold text-muted">{done} of {total} done{bonus > 0 && ` + ${bonus} bonus`}{out > 0 && ` · ${out} moved out`}</div>
+            {mustLine && <div className="mt-1 font-bold text-muted">{mustLine}</div>}
             <p className="mt-3 font-display text-xl font-semibold">
               {total === 0 ? 'A fresh start.' : win ? 'Win week!' : 'Good effort. Every week is practice.'}
             </p>
@@ -197,24 +204,39 @@ export function Review({ onClose }: { onClose: () => void }) {
           <div className="no-scrollbar -mx-[22px] mt-3 flex flex-col gap-2 overflow-y-auto px-[22px] pb-2">
             {candidates.map((t) => {
               const on = pulled.includes(t.id);
-              const blocked = !on && planned >= limit;
-              return (
-                <button key={t.id} disabled={blocked} aria-pressed={on} onClick={() => setPulled(on ? pulled.filter((x) => x !== t.id) : [...pulled, t.id])}
-                  className={`flex items-center gap-3 rounded-[20px] border-[2.5px] bg-white px-3.5 py-3 text-left transition disabled:opacity-40 ${on ? 'border-coral-d' : 'border-transparent'}`}>
-                  <span className={`grid size-[26px] shrink-0 place-items-center rounded-full ${on ? 'bg-coral-d' : 'border-3 border-line'}`}>{on && <Check size={15} strokeWidth={3.5} className="text-white" />}</span>
-                  <span className="flex-1 leading-snug font-bold">{t.title}<small className="block text-xs font-extrabold text-muted">{BUCKET_NAME[t.bucket]}</small></span>
-                  <span className={`size-3 shrink-0 rounded-[4px] ${BUCKET_STYLE[t.bucket].bg}`} title={BUCKET_NAME[t.bucket]} />
-                  <AgeDot createdAt={t.createdAt} />
-                </button>
-              );
+              return <PickRow key={t.id} task={t} on={on} showBucket disabled={!on && planned >= limit} onClick={() => setPulled(on ? pulled.filter((x) => x !== t.id) : [...pulled, t.id])} />;
             })}
           </div>
-          <Footer><Button disabled={over > 0} onClick={lock}>Lock in my week</Button></Footer>
+          <Footer><Button disabled={over > 0} onClick={planned ? () => setStep(3) : lock}>{planned ? 'Next' : 'Lock in my week'}</Button></Footer>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <p className="mt-1 text-muted">Choose up to {MAX_MUST} that matter most. They stay at the top of your week. You can also skip this.</p>
+          <p className="mt-3 text-[13px] font-extrabold text-muted" aria-live="polite">{musts.length} of {MAX_MUST} picked</p>
+          <div className="no-scrollbar -mx-[22px] mt-2 flex flex-col gap-2 overflow-y-auto px-[22px] pb-2">
+            {nextWeek.map((t) => {
+              const on = musts.includes(t.id);
+              return <PickRow key={t.id} task={t} on={on} disabled={!on && musts.length >= MAX_MUST} onClick={() => setPicked(on ? musts.filter((x) => x !== t.id) : [...musts, t.id])} />;
+            })}
+          </div>
+          <Footer><Button onClick={lock}>Lock in my week</Button></Footer>
         </>
       )}
     </main>
   );
 }
+
+const PickRow = ({ task: t, on, disabled, showBucket, onClick }: { task: Task; on: boolean; disabled: boolean; showBucket?: boolean; onClick: () => void }) => (
+  <button disabled={disabled} aria-pressed={on} onClick={onClick}
+    className={`flex items-center gap-3 rounded-[20px] border-[2.5px] bg-white px-3.5 py-3 text-left transition disabled:opacity-40 ${on ? 'border-coral-d' : 'border-transparent'}`}>
+    <span className={`grid size-[26px] shrink-0 place-items-center rounded-full ${on ? 'bg-coral-d' : 'border-3 border-line'}`}>{on && <Check size={15} strokeWidth={3.5} className="text-white" />}</span>
+    <span className="flex-1 leading-snug font-bold">{t.title}{showBucket && <small className="block text-xs font-extrabold text-muted">{BUCKET_NAME[t.bucket]}</small>}</span>
+    {showBucket && <span className={`size-3 shrink-0 rounded-[4px] ${BUCKET_STYLE[t.bucket].bg}`} title={BUCKET_NAME[t.bucket]} />}
+    <AgeDot createdAt={t.createdAt} />
+  </button>
+);
 
 const StepButton = ({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) => (
   <button aria-label={label} disabled={disabled} onClick={onClick}

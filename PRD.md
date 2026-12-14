@@ -66,6 +66,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 - Tasks never move on their own. Moves happen in the review, or by hand.
 - **Learning week:** the first week has no limit. If setup leaves under 5 days before the review, learning runs one more week. At the review the app then suggests one from what got done (done ÷ 0.8, rounded down, minimum 3), so finishing the same amount again is a win week. The user can adjust it before locking in.
 - **Saved plan:** the plan can change until the week starts, then it's saved. A planned task that is moved out, let go or deleted after that still counts in the week's score.
+- **Must-dos:** up to 3 planned tasks picked in the review, shown at the top of This Week. Fixed once the week starts: one that is moved out counts as not done. The next review shows how many got done. The first week after setup has none.
 - **Age dot** on every task: 🟢 under 7 days · 🟡 7–30 days · 🔴 over 30 days.
 
 ## 6. Requirements
@@ -91,7 +92,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 | Letting go | Age dot on every task | P0 |
 | | Clean-up view for tasks over 30 days: delete all, park all, or one by one | P0 |
 | | Trash keeps tasks for 30 days; parked tasks go to the Parking Lot (reviewed monthly) | P0 / P1 |
-| Weekly review | 3 steps: score (or limit calibration after the learning week) → leftovers (keep / push / let go / delete, none skipped) → plan next week up to the limit from any later bucket, and lock in | P0 |
+| Weekly review | 4 steps: score (or limit calibration after the learning week) → leftovers (keep / push / let go / delete, none skipped) → plan next week up to the limit from any later bucket → pick up to 3 must-dos (optional) and lock in | P0 |
 | | Opens on review day and stays open until done, however late; before that, the Review tab only shows progress | P0 |
 | | Reminder on review day | P0 |
 | | Monthly rollover: Next Month becomes Later this month | P1 |
@@ -110,7 +111,7 @@ Solo users with full calendars who already use a task app and feel behind: manag
 
 1. **First run:** method → bring tasks → first sort → set week → This Week
 2. **Daily:** open This Week → tick or swipe tasks off → quick add → sort the inbox
-3. **Weekly:** reminder → 3-step review → week locked in
+3. **Weekly:** reminder → 4-step review → week locked in
 4. **Over the limit:** add to This Week → swap sheet → move one out → done
 
 **Screens:** This Week (home) · Buckets · Inbox sort · Weekly review · Clean-up · Score · Settings

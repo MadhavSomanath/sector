@@ -38,6 +38,8 @@ export interface State {
   weekLockedAt: number;
   /** Ids planned when the week began. Moving one out later still counts in the score. Missing in data saved before this existed. */
   plan?: string[];
+  /** Up to 3 ids picked in the review. Fixed once the week starts, like the plan. */
+  mustDos?: string[];
   limitRaises: number;
   events: TestEvent[];
 }
@@ -55,12 +57,13 @@ export type Action =
   | { type: 'raiseLimit'; inId: string }
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'note'; event: string }
-  | { type: 'lockWeek'; moves: Record<string, Bucket>; minutes: number; score: number; limit?: number };
+  | { type: 'lockWeek'; moves: Record<string, Bucket>; minutes: number; score: number; limit?: number; mustDos?: string[] };
 
 const KEY = 'sector-proto-v1';
 export const DEFAULT_SETTINGS: Settings = { limit: 20, weekStartDay: 1, reviewDay: 6 };
 export const MIN_LIMIT = 3;
 export const MAX_LIMIT = 60;
+export const MAX_MUST = 3;
 /** Tasks to finish for a win week: 80%, rounded down (at least 1). */
 export const winAt = (planned: number) => Math.max(1, Math.floor(planned * 0.8));
 export const suggestLimit = (done: number) => Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.floor(done / 0.8)));
@@ -92,7 +95,9 @@ export function reducer(s: State, a: Action): State {
   const n = update(s, a);
   // The plan can change freely until the week starts, then it's saved.
   const planning = a.type === 'onboard' || a.type === 'lockWeek' || Date.now() < n.planWeekStart;
-  return planning ? { ...n, plan: [...openThisWeek(n), ...doneThisWeek(n)].filter((t) => !t.bonus).map((t) => t.id) } : n;
+  if (!planning) return n;
+  const plan = [...openThisWeek(n), ...doneThisWeek(n)].filter((t) => !t.bonus).map((t) => t.id);
+  return { ...n, plan, mustDos: n.mustDos?.filter((id) => plan.includes(id)) };
 }
 
 function update(s: State, a: Action): State {
@@ -146,10 +151,10 @@ function update(s: State, a: Action): State {
       const calibrated = a.limit !== undefined;
       const events = calibrated ? [...log('limit_calibrated', { limit: a.limit })] : s.events;
       return {
-        ...s, tasks, planWeekStart: planningWeekStart(now, s.settings.weekStartDay), weekLockedAt: now,
+        ...s, tasks, mustDos: (a.mustDos ?? []).slice(0, MAX_MUST), planWeekStart: planningWeekStart(now, s.settings.weekStartDay), weekLockedAt: now,
         calibrating: calibrated ? false : s.calibrating,
         settings: calibrated ? { ...s.settings, limit: a.limit! } : s.settings,
-        events: [...events, { t: now, type: 'review_done', d: { minutes: a.minutes, score: a.score, planned: tasks.filter((t) => t.bucket === 'this_week').length } }],
+        events: [...events, { t: now, type: 'review_done', d: { minutes: a.minutes, score: a.score, mustDone: mustDone(s).length, mustDos: s.mustDos?.length ?? 0, planned: tasks.filter((t) => t.bucket === 'this_week').length } }],
       };
     }
   }
@@ -191,6 +196,9 @@ export const movedOut = (s: State) => s.tasks.filter((t) => s.plan?.includes(t.i
 /** What the week is scored against. The limit uses weekCount, so a swap still frees a place. */
 export const scoredCount = (s: State) => weekCount(s) + movedOut(s).length;
 export const plannedDone = (s: State) => doneThisWeek(s).filter((t) => !t.bonus);
+export const isMust = (s: State, t: Task) => !!s.mustDos?.includes(t.id);
+/** Must-dos finished this week. One that was moved out stays in the total, so it counts as not done. */
+export const mustDone = (s: State) => s.tasks.filter((t) => t.bucket === 'done' && isMust(s, t));
 export const bonusDone = (s: State) => doneThisWeek(s).filter((t) => t.bonus);
 /** Every planned task is done, so anything pulled in now is a bonus. */
 export const weekFinished = (s: State) => openThisWeek(s).every((t) => t.bonus);

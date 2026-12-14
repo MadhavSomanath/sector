@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BUCKET_NAME, BUCKET_STYLE, laterBucket, moveTargets } from '../lib/buckets';
 import { DAYS_LONG } from '../lib/dates';
 import { feedbackLink } from '../lib/feedback';
-import { byOldest, MAX_LIMIT, MIN_LIMIT, openThisWeek, reviewDate, uid, useStore, weekCount, type Bucket } from '../lib/store';
+import { byOldest, MAX_LIMIT, MIN_LIMIT, isMust, openThisWeek, reviewDate, uid, useStore, weekCount, type Bucket } from '../lib/store';
 import { useUI } from '../lib/ui';
 import { ReviewReminder } from './ReviewReminder';
 import { Sec } from './Sec';
@@ -128,7 +128,8 @@ function TitleEdit({ title, onSave }: { title: string; onSave: (t: string) => vo
 export function SwapSheet({ incomingId, onClose }: { incomingId: string | null; onClose: () => void }) {
   const { state, dispatch } = useStore();
   const incoming = state.tasks.find((t) => t.id === incomingId);
-  const candidates = openThisWeek(state).filter((t) => !t.bonus).sort(byOldest).slice(0, 5);
+  const candidates = openThisWeek(state).filter((t) => !t.bonus).sort(byOldest)
+    .sort((a, b) => Number(isMust(state, a)) - Number(isMust(state, b))).slice(0, 5);
   const [outId, setOutId] = useState<string | null>(null);
   useEffect(() => { if (incomingId) setOutId(null); }, [incomingId]);
   const selected = outId ?? candidates[0]?.id;
@@ -156,7 +157,7 @@ export function SwapSheet({ incomingId, onClose }: { incomingId: string | null; 
                   <button key={t.id} role="radio" aria-checked={selected === t.id} onClick={() => setOutId(t.id)}
                     className={`flex items-center gap-2.5 rounded-[18px] border-[2.5px] bg-white px-3 py-2.5 text-left ${selected === t.id ? 'border-coral-d' : 'border-transparent'}`}>
                     <span className={`size-[22px] shrink-0 rounded-full ${selected === t.id ? 'border-[6px] border-coral-d' : 'border-3 border-line'}`} />
-                    <span className="flex-1 text-[15px] leading-snug font-bold">{t.title}{k === 0 && <small className="block text-xs font-extrabold text-coral-d">Oldest pick</small>}</span>
+                    <span className="flex-1 text-[15px] leading-snug font-bold">{t.title}{isMust(state, t) ? <small className="block text-xs font-extrabold text-muted">Must-do</small> : k === 0 && <small className="block text-xs font-extrabold text-coral-d">Oldest pick</small>}</span>
                     <AgeDot createdAt={t.createdAt} />
                   </button>
                 ))}

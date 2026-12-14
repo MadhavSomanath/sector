@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SecFace, Sec } from '../components/Sec';
 import { TaskRow } from '../components/TaskRow';
 import { addDays, DAYS_LONG, DAYS_SHORT, fmtRange, startOfDay, weekStartOf } from '../lib/dates';
-import { bonusDone, byNewest, doneThisWeek, inBucket, movedOut, openThisWeek, plannedDone, reviewDue, useStore, weekCount, winAt as winAtFor } from '../lib/store';
+import { bonusDone, byNewest, doneThisWeek, inBucket, isMust, movedOut, mustDone, openThisWeek, plannedDone, reviewDue, useStore, weekCount, winAt as winAtFor, type Task } from '../lib/store';
 import { askAfterReview, feedbackLink } from '../lib/feedback';
 import { useUI } from '../lib/ui';
 
@@ -18,6 +18,9 @@ export function Week() {
   const upcoming = ws > weekStartOf(now, state.settings.weekStartDay);
   const open = openThisWeek(state).sort(byNewest);
   const done = doneThisWeek(state).sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
+  const musts = open.filter((t) => isMust(state, t));
+  const others = open.filter((t) => !isMust(state, t));
+  const mustN = state.mustDos?.length ?? 0;
   const count = weekCount(state);
   const doneN = plannedDone(state).length;
   const bonusN = bonusDone(state).length;
@@ -28,6 +31,8 @@ export function Week() {
   const due = reviewDue(state, now);
   const weekOver = now >= addDays(ws, 7);
   const isReviewDay = new Date(now).getDay() === state.settings.reviewDay;
+
+  const row = (t: Task) => <TaskRow key={t.id} task={t} extra={t.bonus && <BonusTag />} onOpen={() => ui.openMove(t.id)} onToggle={() => dispatch({ type: 'toggleDone', id: t.id })} />;
 
   return (
     <div className="px-[22px] pt-6">
@@ -108,8 +113,11 @@ export function Week() {
         </div>
       ) : (
         <div className="mt-4 flex flex-col gap-2.5">
+          {mustN > 0 && <h2 className="px-1 font-display font-semibold">Must-dos · {mustDone(state).length} of {mustN} done</h2>}
           <AnimatePresence initial={false}>
-            {open.map((t) => <TaskRow key={t.id} task={t} extra={t.bonus && <BonusTag />} onOpen={() => ui.openMove(t.id)} onToggle={() => dispatch({ type: 'toggleDone', id: t.id })} />)}
+            {musts.map(row)}
+            {mustN > 0 && others.length > 0 && <h2 key="others" className="mt-2 px-1 font-display font-semibold text-muted">Everything else</h2>}
+            {others.map(row)}
           </AnimatePresence>
           {open.length > 0 && done.length === 0 && <p className="text-center text-[13px] font-bold text-muted">Swipe a task right to finish it.</p>}
           {open.length === 0 && (

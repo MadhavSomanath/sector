@@ -19,7 +19,7 @@ Most task apps are good at collecting tasks and bad at getting them done. Sector
 
 - **Five buckets:** This Week · Next Week · Later this month · Next Month · On Hold
 - **A limit set from real life:** the first week is a learning week with no limit. The first review suggests a limit from what actually got done. After that, adding past the limit means choosing what moves out.
-- **A short weekly review:** three quick steps to close the week and plan the next one. Nothing rolls over on its own.
+- **A short weekly review:** four quick steps to close the week, plan the next one and pick up to three must-dos. Nothing rolls over on its own.
 - **Age dots:** 🟢 under 7 days · 🟡 7–30 days · 🔴 over 30 days, so old tasks are easy to spot and let go.
 - **80% is a win:** finishing most of the week counts as a good week.
 - **Swipe to finish**, and pull in bonus tasks once the week is done.

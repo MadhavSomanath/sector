@@ -6,7 +6,7 @@ export const URGENT_ID = 'demo-urgent';
 
 const DONE = ['Plan mom’s birthday dinner', 'Reply to Priya about the venue', 'Draft Q1 roadmap one-pager', 'Book dentist', 'Send client invoice', 'Fix bike brakes', 'Order a new desk lamp', 'Write a thank-you note to Sam'];
 const REST: Array<[string, Bucket, number]> = [
-  ['Organize tax documents', 'this_week', 34], ['Back up phone photos', 'this_week', 12],
+  ['Organize tax documents', 'this_week', 34], ['Pay the electricity bill', 'this_week', 12],
   ['Prep slides for Monday', 'next_week', 5], ['Cancel unused gym membership', 'next_week', 21], ['Renew passport photos', 'next_week', 16],
   ['Research standing desks', 'next_month', 41], ['Learn Spanish basics', 'on_hold', 94], ['Start a podcast', 'parked', 200],
 ];
@@ -26,6 +26,8 @@ export function demoState(now = Date.now()): State {
     tasks: [...done, ...rest, task(URGENT_ID, 'Call the client back', 'inbox', 0)],
     settings: { limit: 10, weekStartDay: 1, reviewDay: lateInWeek ? today : 6 },
     planWeekStart, weekLockedAt, limitRaises: 0, events: [],
+    // Two must-dos are done, and the bill is still open.
+    mustDos: ['done-2', 'done-4', 'rest-1'],
     plan: [...done, ...rest.filter((t) => t.bucket === 'this_week')].map((t) => t.id),
   };
 }
