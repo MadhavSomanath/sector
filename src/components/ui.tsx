@@ -48,15 +48,15 @@ export function Range({ value, min, max, onChange, label }: { value: number; min
 }
 
 export function DayChips({ value, onChange, label }: { value: number; onChange: (d: number) => void; label: string }) {
-  const order = [1, 2, 3, 4, 5, 6, 0];
-  const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  // Around the weekend only. A day picked before this rule stays visible until it's changed.
+  const order = [1, 2, 3, 4, 5, 6, 0].filter((d) => [5, 6, 0, 1].includes(d) || d === value);
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return (
     <div className="mt-3 flex gap-1.5" role="radiogroup" aria-label={label}>
       {order.map((d) => (
         <button key={d} role="radio" aria-checked={value === d} aria-label={names[d]} onClick={() => onChange(d)}
           className={`grid h-11 flex-1 place-items-center rounded-full font-display text-[15px] font-semibold transition ${value === d ? 'bg-coral-d text-white' : 'bg-bg'}`}>
-          {letters[d]}
+          {names[d].slice(0, 3)}
         </button>
       ))}
     </div>

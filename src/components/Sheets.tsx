@@ -202,7 +202,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         {state.calibrating ? (
           <>
             <div className="font-display font-semibold">Week limit</div>
-            <p className="mt-1 text-sm font-semibold text-muted">Learning week. Your first review suggests a limit from what you finish.</p>
+            <p className="mt-1 text-sm font-semibold text-muted">Learning week. Sec suggests a limit after your first full week.</p>
           </>
         ) : (
           <>

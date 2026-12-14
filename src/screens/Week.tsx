@@ -62,7 +62,7 @@ export function Week() {
             <span className="text-[13px] font-extrabold text-muted">{done.length} done</span>
           </div>
           <p className="mt-1.5 text-[13px] font-bold text-muted">
-            {count > 20 ? 'Big week! Learning week, so no limit yet. We’ll see how it goes.' : 'Learning week: no limit yet. Your first review suggests one.'}
+            {count > 20 ? 'Big week! Learning week, so no limit yet. We’ll see how it goes.' : 'Learning week: no limit yet. Your first full week sets one.'}
           </p>
         </div>
       ) : (

@@ -193,7 +193,7 @@ export function Onboarding() {
           <Sec pose="when" className="w-16 shrink-0" />
           <div>
             <div className="font-display text-[17px] font-semibold">Your first week is a learning week</div>
-            <p className="mt-1 text-sm font-semibold text-muted">{fmtRange(planStart, addDays(planStart, 6))}. No limit yet. Sec counts what you finish, then suggests a limit at your first review.</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{fmtRange(planStart, addDays(planStart, 6))}. No limit yet. Sec counts what you finish, then suggests a limit after your first full week.</p>
           </div>
         </Card>
         <Card className="mt-3.5">

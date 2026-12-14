@@ -15,11 +15,11 @@
 |---|---|---|
 | People rebuild time buckets by hand with priorities (P1 = today, P3 = "this week or next") | [r/todoist](https://www.reddit.com/r/todoist/comments/1xmwit9/anyone_else_frustrated_with_todoists_priority/) | Make time buckets the core, not a hack |
 | Managing the list takes more effort than adding to it | [r/ticktick](https://www.reddit.com/r/ticktick/comments/1xg3juj/ticktick_task_management_tool/), [r/todoist](https://www.reddit.com/r/todoist/comments/1x4rp6l/how_much_time_do_you_spend_managing_your_tasks_in/) | Two questions only. Projects and labels stay optional |
-| Median to-do is done in 0.5 days; about half are never done | [arXiv 2609.15904](https://arxiv.org/pdf/2609.15904) | Flag aging tasks, make deleting safe |
-| 68% of to-dos are done within a week | [CHI 2004](https://hci.rwth-aachen.de/materials/conferences/CHI2004/1p735.pdf) | The week is the right planning rhythm |
+| In one planner app over six weeks, 49.5% of tasks were completed, 32.0% abandoned and 18.5% still open. Completed ones took a median of 0.5 days | [arXiv 2609.15904](https://arxiv.org/pdf/2609.15904) | Flag aging tasks, make deleting safe |
+| 68% of tracked to-dos were done within a week (7 people, 287 to-dos they chose themselves) | [CHI 2004](https://hci.rwth-aachen.de/materials/conferences/CHI2004/1p735.pdf) | Background only: the study checked in weekly, so it doesn't show the week is the right rhythm |
 | A list that's never reviewed turns into a wish list | [r/GetDisciplined](https://photon.lemmy.world/post/lemmy.world/6159232) | The weekly review is the core ritual |
 
-**Gap:** Todoist, TickTick and Things treat "when" as an optional due date. Sunsama and Motion plan by the hour and are heavy. Nothing light is built around the **week**, with a limit and a 10-minute review.
+**Gap:** Todoist, TickTick and Things treat "when" as an optional due date. Sunsama and Motion plan by the hour and are heavy. Light weekly planners exist too: Weekline (iOS) has task sizes, a daily capacity line and a week recap. None we found makes you swap a task out when the week is full.
 
 ## 3. Users
 
@@ -60,11 +60,11 @@ Solo users with full calendars who already use a task app and feel behind: manag
   (limit)     │           │   MONTH    │  MONTH   │
 ```
 
-- Weeks run Monday to Sunday by default; the review is on Saturday. Both are user settings.
+- Weeks run Monday to Sunday by default; the review is on Saturday. Both are user settings; the review can be Friday to Monday.
 - The nearest bucket wins: if Next Week spans two months, tasks stay in Next Week.
 - Empty buckets are hidden.
 - Tasks never move on their own. Moves happen in the review, or by hand.
-- **Learning week:** the first week has no limit. At the first review the app suggests one from what got done (done ÷ 0.8, rounded down, minimum 3), so finishing the same amount again is a win week. The user can adjust it before locking in.
+- **Learning week:** the first week has no limit. If setup leaves under 5 days before the review, learning runs one more week. At the review the app then suggests one from what got done (done ÷ 0.8, rounded down, minimum 3), so finishing the same amount again is a win week. The user can adjust it before locking in.
 - **Age dot** on every task: 🟢 under 7 days · 🟡 7–30 days · 🔴 over 30 days.
 
 ## 6. Requirements

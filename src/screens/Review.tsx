@@ -3,8 +3,8 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Sec } from '../components/Sec';
 import { AgeDot, BackButton, Button, Confetti, Steps } from '../components/ui';
 import { BUCKET_NAME, BUCKET_STYLE, laterBucket } from '../lib/buckets';
-import { addDays, DAYS_LONG, fmtRange, planningWeekStart } from '../lib/dates';
-import { bonusDone, byOldest, inBucket, MAX_LIMIT, MIN_LIMIT, openThisWeek, plannedDone, reviewDate, reviewDue, suggestLimit, useStore, weekCount, winAt, type Bucket } from '../lib/store';
+import { addDays, bucketRanges, DAYS_LONG, fmtRange, planningWeekStart } from '../lib/dates';
+import { bonusDone, byOldest, inBucket, MAX_LIMIT, MIN_LIMIT, openThisWeek, plannedDone, reviewDate, reviewDue, shortLearningWeek, suggestLimit, useStore, weekCount, winAt, type Bucket } from '../lib/store';
 
 type Decision = 'keep' | Bucket;
 
@@ -27,12 +27,15 @@ export function Review({ onClose }: { onClose: () => void }) {
   const win = total > 0 && done >= winAt(total);
 
   const calibrating = state.calibrating;
+  const short = shortLearningWeek(state);
+  const settingLimit = calibrating && !short;
   const suggested = total === 0 ? 10 : suggestLimit(done);
   const [newLimit, setNewLimit] = useState(suggested);
-  const limit = calibrating ? newLimit : state.settings.limit;
+  const limit = short ? Infinity : calibrating ? newLimit : state.settings.limit;
 
   const newWeek = planningWeekStart(Date.now(), state.settings.weekStartDay);
   const weekLabel = fmtRange(newWeek, addDays(newWeek, 6));
+  const weekAfter = bucketRanges(newWeek).nextWeek;
   const later = laterBucket(newWeek);
   const kept = leftovers.filter((t) => decisions[t.id] === 'keep').length;
   const candidates = PULL_FROM.flatMap((b) => inBucket(state, b).sort(byOldest));
@@ -46,7 +49,7 @@ export function Review({ onClose }: { onClose: () => void }) {
     for (const t of leftovers) { const d = decisions[t.id]; if (d && d !== 'keep') moves[t.id] = d; }
     for (const id of pulled) moves[id] = 'this_week';
     dispatch({
-      type: 'lockWeek', moves, score: pct, limit: calibrating ? newLimit : undefined,
+      type: 'lockWeek', moves, score: pct, limit: settingLimit ? newLimit : undefined,
       minutes: Math.max(1, Math.round((Date.now() - startedAt.current) / 60000)),
     });
     onClose();
@@ -66,7 +69,7 @@ export function Review({ onClose }: { onClose: () => void }) {
             {calibrating ? `Your learning week runs until ${when}.` : `Your review opens ${when}.`}
           </p>
           <p className="mt-1 text-sm font-semibold text-muted">
-            {done} of {total} done so far. {calibrating ? 'Then Sec suggests a limit from what you finished.' : 'Keep going!'}
+            {done} of {total} done so far. {short ? 'It’s a short first week, so the limit waits for your first full one.' : calibrating ? 'Then Sec suggests a limit from what you finished.' : 'Keep going!'}
           </p>
         </div>
         <p className="mt-3 text-center text-sm font-semibold text-muted">You can change your review day in Settings.</p>
@@ -75,7 +78,7 @@ export function Review({ onClose }: { onClose: () => void }) {
     );
   }
 
-  const titles = [calibrating ? 'Your learning week' : 'How did it go?', 'Leftovers', 'Plan next week'];
+  const titles = [calibrating ? 'Your learning week' : 'How did it go?', 'Leftovers', 'Plan your week'];
 
   return (
     <main className="pb-safe relative mx-auto flex min-h-dvh max-w-[480px] flex-col overflow-hidden px-[22px] pt-6">
@@ -86,7 +89,7 @@ export function Review({ onClose }: { onClose: () => void }) {
       <div className="text-sm font-extrabold text-muted">Weekly review · step {step + 1} of 3</div>
       <h1 className="font-display text-[30px] leading-tight font-bold">{titles[step]}</h1>
 
-      {step === 0 && calibrating && (
+      {step === 0 && settingLimit && (
         <>
           <div className="mt-4 flex flex-col items-center rounded-[32px] bg-white px-5 py-6 text-center shadow-[var(--shadow-lift)]">
             <Sec pose="when" className="w-32" />
@@ -110,6 +113,17 @@ export function Review({ onClose }: { onClose: () => void }) {
         </>
       )}
 
+      {step === 0 && short && (
+        <>
+          <div className="mt-4 flex flex-col items-center rounded-[32px] bg-white px-5 py-6 text-center shadow-[var(--shadow-lift)]">
+            <Sec pose="when" className="w-32" />
+            <p className="mt-2 font-display text-xl font-semibold">{total === 0 ? 'A fresh start.' : `You finished ${done} of ${total}.`}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">That was a short first week, so there’s still no limit. Your next review suggests one.</p>
+          </div>
+          <Footer><Button onClick={() => setStep(1)}>Next</Button></Footer>
+        </>
+      )}
+
       {step === 0 && !calibrating && (
         <>
           {win && <Confetti />}
@@ -130,12 +144,12 @@ export function Review({ onClose }: { onClose: () => void }) {
 
       {step === 1 && (
         <>
-          <p className="mt-1 text-muted">{leftovers.length ? 'Pick what happens to each one. Nothing rolls over on its own.' : 'Nothing left over. Nice!'}</p>
+          <p className="mt-1 text-muted">{leftovers.length ? `Pick what happens to each one. Keep moves it into ${weekLabel}.` : 'Nothing left over. Nice!'}</p>
           {leftovers.length > 0 && (
             <div className="mt-3 flex items-center justify-between">
               <button onClick={() => setDecisions(Object.fromEntries(leftovers.map((t) => [t.id, 'next_week'])))}
-                className="h-10 rounded-full bg-peach px-4 font-display text-[15px] font-semibold">Push all to Next Week</button>
-              <span className={`text-[13px] font-extrabold ${kept > limit ? 'text-coral-d' : 'text-muted'}`}>Keeping {kept} of {limit}</span>
+                className="h-10 rounded-full bg-peach px-4 font-display text-[15px] font-semibold">Push all to {weekAfter}</button>
+              <span className={`text-[13px] font-extrabold ${kept > limit ? 'text-coral-d' : 'text-muted'}`}>Keeping {kept}{!short && ` of ${limit}`}</span>
             </div>
           )}
           <div className="no-scrollbar -mx-[22px] mt-3 flex flex-col gap-2.5 overflow-y-auto px-[22px] pb-2">
@@ -143,7 +157,7 @@ export function Review({ onClose }: { onClose: () => void }) {
               <div key={t.id} className="rounded-[22px] bg-white p-3.5 shadow-[var(--shadow-soft)]">
                 <div className="flex items-start justify-between gap-2"><b className="leading-snug">{t.title}</b><AgeDot createdAt={t.createdAt} /></div>
                 <div className="mt-2.5 flex flex-wrap gap-1" role="radiogroup" aria-label={`What happens to ${t.title}`}>
-                  {([['keep', 'Keep', 'bg-coral'], ['next_week', 'Next Week', BUCKET_STYLE.next_week.bg], [later, 'Later', BUCKET_STYLE[later].bg], ['parked', 'Let go', 'bg-lav'], ['trash', 'Delete', 'bg-ink text-white']] as Array<[Decision, string, string]>).map(([d, label, bg]) => (
+                  {([['keep', 'Keep', 'bg-coral'], ['next_week', weekAfter, BUCKET_STYLE.next_week.bg], [later, 'Later', BUCKET_STYLE[later].bg], ['parked', 'Let go', 'bg-lav'], ['trash', 'Delete', 'bg-ink text-white']] as Array<[Decision, string, string]>).map(([d, label, bg]) => (
                     <button key={d} role="radio" aria-checked={decisions[t.id] === d} onClick={() => setDecisions({ ...decisions, [t.id]: d })}
                       className={`h-9 flex-auto rounded-full px-2 font-display text-[13px] font-semibold whitespace-nowrap transition ${decisions[t.id] === d ? `${bg} ring-2 ring-ink ring-offset-1` : 'bg-bg'}`}>{label}</button>
                   ))}
@@ -161,10 +175,10 @@ export function Review({ onClose }: { onClose: () => void }) {
 
       {step === 2 && (
         <>
-          <p className="mt-1 text-muted">Bring tasks into {weekLabel}, up to your limit.</p>
+          <p className="mt-1 text-muted">Bring tasks into {weekLabel}{short ? '. No limit yet.' : ', up to your limit.'}</p>
           <div className="mt-3 rounded-[22px] bg-white px-4 py-3 shadow-[var(--shadow-soft)]">
             <div className="flex items-baseline justify-between">
-              <span className="font-display text-2xl font-bold">{planned} <small className="text-base text-muted">/ {limit}</small></span>
+              <span className="font-display text-2xl font-bold">{planned} <small className="text-base text-muted">{short ? 'planned' : `/ ${limit}`}</small></span>
               <span className="text-[13px] font-extrabold text-muted">{kept} kept · {pulled.length} pulled</span>
             </div>
             {leftovers.length > 0 && (

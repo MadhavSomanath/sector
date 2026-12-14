@@ -53,7 +53,7 @@ export function Buckets() {
       })}
 
       <Gone title="Let go" sub="Parked, never lost" bucket="parked" />
-      <Gone title="Deleted" sub="Kept for 30 days" bucket="trash" />
+      <Gone title="Deleted" sub="Restore anytime" bucket="trash" />
     </div>
   );
 }

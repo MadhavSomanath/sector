@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
-import { planningWeekStart, reviewDateFor } from './dates';
+import { addDays, DAY, planningWeekStart, reviewDateFor, startOfDay } from './dates';
 
 export type Bucket = 'inbox' | 'this_week' | 'next_week' | 'this_month' | 'next_month' | 'on_hold' | 'parked' | 'trash' | 'done';
 export type MoveTarget = Exclude<Bucket, 'inbox' | 'done'>;
@@ -27,7 +27,7 @@ export interface TestEvent { t: number; type: string; d?: Record<string, unknown
 export interface State {
   version: 2;
   onboarded: boolean;
-  /** Learning week: no hard limit until the first review suggests one from what got done. */
+  /** Learning week: no hard limit until the review of the first full week suggests one from what got done. */
   calibrating: boolean;
   tasks: Task[];
   settings: Settings;
@@ -64,7 +64,7 @@ export const suggestLimit = (done: number) => Math.min(MAX_LIMIT, Math.max(MIN_L
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-function initial(): State {
+export function initial(): State {
   const now = Date.now();
   return {
     version: 2, onboarded: false, calibrating: true, tasks: [], settings: DEFAULT_SETTINGS,
@@ -85,7 +85,7 @@ function load(): State {
   return initial();
 }
 
-function reducer(s: State, a: Action): State {
+export function reducer(s: State, a: Action): State {
   const now = Date.now();
   const log = (type: string, d?: Record<string, unknown>) => [...s.events, { t: now, type, d }];
   const put = (id: string, bucket: Bucket) => (t: Task) =>
@@ -172,7 +172,13 @@ export const bonusDone = (s: State) => doneThisWeek(s).filter((t) => t.bonus);
 /** Every planned task is done, so anything pulled in now is a bonus. */
 export const weekFinished = (s: State) => openThisWeek(s).every((t) => t.bonus);
 
-export const reviewDate = (s: State) => reviewDateFor(s.planWeekStart, s.settings.reviewDay, s.settings.weekStartDay);
+export const reviewDate = (s: State) => {
+  const d = reviewDateFor(s.planWeekStart, s.settings.reviewDay, s.settings.weekStartDay);
+  // A review early in the week plans that same week, so its date has already been used.
+  return d <= s.weekLockedAt ? addDays(d, 7) : d;
+};
+/** Set up mid-week: under 5 days is too little to base a limit on, so learning runs one more week. */
+export const shortLearningWeek = (s: State) => s.calibrating && reviewDate(s) - startOfDay(s.weekLockedAt) < 4.5 * DAY;
 /** Review is open from review day until it's done, however late. Before that, the Review tab only shows progress. */
 export const reviewDue = (s: State, now = Date.now()) => now >= reviewDate(s) && s.weekLockedAt < reviewDate(s);
 export const isFull = (s: State) => !s.calibrating && weekCount(s) >= s.settings.limit;

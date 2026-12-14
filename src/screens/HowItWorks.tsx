@@ -47,7 +47,7 @@ export function HowItWorks({ reviewDay, onBack, onDone, doneLabel = 'Got it' }: 
       tint: 'bg-lav-t',
       art: (
         <div className="flex w-[240px] flex-col gap-2.5">
-          {['How did it go?', 'Leftovers', 'Plan next week'].map((l, j) => (
+          {['How did it go?', 'Leftovers', 'Plan your week'].map((l, j) => (
             <div key={l} className="flex items-center gap-3 rounded-[20px] bg-white px-3.5 py-3 shadow-[var(--shadow-soft)]">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lav font-display text-sm font-bold">{j + 1}</span>
               <span className="font-display text-[16px] font-semibold">{l}</span>
