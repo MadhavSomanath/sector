@@ -89,4 +89,4 @@ Open the address it prints. To try it on a phone on the same Wi-Fi, use the Netw
 
 ## License
 
-All rights reserved. The code is public to read but not licensed for reuse.
+The code is open source under the [MIT License](LICENSE). The Sector name, logo and mascot are not covered by it and may not be reused.
