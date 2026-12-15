@@ -40,9 +40,9 @@ Finishing 80% of the plan, rounded down, counts as a good week.
 ## Screens
 
 <p align="center">
-  <img src="docs/screenshots/week.jpg" width="200" alt="This Week: the week's tasks, the limit and the review-day reminder" />
-  <img src="docs/screenshots/buckets.jpg" width="200" alt="Buckets: Next Week, Later this month and Next Month" />
-  <img src="docs/screenshots/review.jpg" width="200" alt="Weekly review: 7 of 8 done, a win week" />
+  <img src="docs/screenshots/week.jpg" width="200" alt="This Week: the limit, the review-day card and the must-dos" />
+  <img src="docs/screenshots/buckets.jpg" width="200" alt="Buckets: Next Week, Next Month and On Hold" />
+  <img src="docs/screenshots/review.jpg" width="200" alt="Weekly review: 8 of 10 done, 2 of 3 must-dos, a win week" />
   <img src="docs/screenshots/how-it-works.jpg" width="200" alt="Setup explainer: every task gets a when" />
 </p>
 
