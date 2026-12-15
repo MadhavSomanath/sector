@@ -7,6 +7,10 @@ Sector is in testing. Try it out, use it for a couple of weeks, and share your f
 **Open it:** [sector-umber.vercel.app](https://sector-umber.vercel.app/), then [add it to your phone](#install-it-on-your-phone). To look around first, open the [example week](https://sector-umber.vercel.app/?demo); it uses sample data and saves nothing.
 
 <p align="center">
+  <img src="docs/demo.gif" width="300" alt="The example week: adding a task to a full week, closing the week with the review, seeing past weeks and picking must-dos" />
+</p>
+
+<p align="center">
   <img src="docs/screenshots/week.jpg" width="200" alt="This Week: the week's tasks, the limit and the review-day reminder" />
   <img src="docs/screenshots/buckets.jpg" width="200" alt="Buckets: Next Week, Later this month and Next Month" />
   <img src="docs/screenshots/review.jpg" width="200" alt="Weekly review: 7 of 8 done, a win week" />
