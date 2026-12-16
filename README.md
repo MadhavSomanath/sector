@@ -3,7 +3,7 @@
 A weekly task app for phones. Every task gets a time, each week has a limit, and a short review at the end of the week closes it and plans the next one.
 
 <p align="center">
-  <img src="docs/demo.gif" width="300" alt="The example week: adding a task to a full week, closing the week with the review, seeing past weeks and picking must-dos" />
+  <img src="docs/demo.gif" width="720" alt="The example week: adding a task to a full week, closing the week with the review, seeing past weeks and picking must-dos" />
 </p>
 
 The GIF shows the [example week](https://sector-umber.vercel.app/?demo). It uses sample data and saves nothing.
